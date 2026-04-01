@@ -1,0 +1,40 @@
+# mongo-pv-pvc.yaml
+# PersistentVolume and PersistentVolumeClaim for MongoDB.
+# Uses hostPath pointing to the extra mount on the MongoDB worker node.
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongo-pv
+  labels:
+    type: local
+    app: mongodb
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/mongo        # matches the extraMount containerPath in kind-config
+    type: DirectoryOrCreate
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+  namespace: db-cluster
+  labels:
+    app: mongodb
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi
+  selector:
+    matchLabels:
+      app: mongodb

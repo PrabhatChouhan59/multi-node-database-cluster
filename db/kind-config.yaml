@@ -1,0 +1,27 @@
+# kind-config.yaml
+# Creates a kind cluster with 1 control-plane + 3 worker nodes.
+# Each worker gets an extra mount for hostPath PersistentVolumes.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: db-cluster
+nodes:
+  # --- Control Plane ---
+  - role: control-plane
+
+  # --- Worker 1: MongoDB ---
+  - role: worker
+    extraMounts:
+      - hostPath: /tmp/kind-data/mongo
+        containerPath: /data/mongo
+
+  # --- Worker 2: PostgreSQL ---
+  - role: worker
+    extraMounts:
+      - hostPath: /tmp/kind-data/postgres
+        containerPath: /data/postgres
+
+  # --- Worker 3: Redis ---
+  - role: worker
+    extraMounts:
+      - hostPath: /tmp/kind-data/redis
+        containerPath: /data/redis

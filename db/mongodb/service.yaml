@@ -1,0 +1,20 @@
+# service.yaml
+# Headless Service for MongoDB StatefulSet.
+# ClusterIP: None creates a headless service — each pod gets its own DNS entry
+# (e.g., mongodb-0.mongodb-svc.db-cluster.svc.cluster.local).
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-svc
+  namespace: db-cluster
+  labels:
+    app: mongodb
+spec:
+  clusterIP: None
+  selector:
+    app: mongodb
+  ports:
+    - port: 27017
+      targetPort: 27017
+      name: mongo

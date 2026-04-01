@@ -1,0 +1,27 @@
+# configmap.yaml
+# Redis configuration for local development.
+# Enables password authentication and sets basic memory limits.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-config
+  namespace: db-cluster
+  labels:
+    app: redis
+data:
+  redis.conf: |
+    # Bind to all interfaces
+    bind 0.0.0.0
+    # Default port
+    port 6379
+    # Enable password authentication (matches the Secret)
+    requirepass admin123
+    # Memory limit (suitable for local dev)
+    maxmemory 256mb
+    maxmemory-policy allkeys-lru
+    # Persistence — append-only file
+    appendonly yes
+    appendfilename "appendonly.aof"
+    # Logging
+    loglevel notice

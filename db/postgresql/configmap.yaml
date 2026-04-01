@@ -1,0 +1,31 @@
+# configmap.yaml
+# PostgreSQL configuration overrides for local development.
+# These settings are passed via environment or mounted as config.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgresql-config
+  namespace: db-cluster
+  labels:
+    app: postgresql
+data:
+  # Custom postgresql.conf settings for local dev
+  custom-postgresql.conf: |
+    # Listen on all interfaces
+    listen_addresses = '*'
+    # Connection settings
+    max_connections = 100
+    # Memory (tuned for small containers)
+    shared_buffers = 64MB
+    work_mem = 4MB
+    # Logging
+    log_statement = 'all'
+    log_connections = on
+    log_disconnections = on
+  # pg_hba.conf — allow password auth from any IP (dev only!)
+  custom-pg_hba.conf: |
+    # TYPE  DATABASE  USER  ADDRESS     METHOD
+    local   all       all               trust
+    host    all       all   0.0.0.0/0   md5
+    host    all       all   ::/0        md5

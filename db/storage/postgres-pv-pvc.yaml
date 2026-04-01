@@ -1,0 +1,40 @@
+# postgres-pv-pvc.yaml
+# PersistentVolume and PersistentVolumeClaim for PostgreSQL.
+# Uses hostPath pointing to the extra mount on the PostgreSQL worker node.
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: postgres-pv
+  labels:
+    type: local
+    app: postgresql
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath:
+    path: /data/postgres     # matches the extraMount containerPath in kind-config
+    type: DirectoryOrCreate
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: db-cluster
+  labels:
+    app: postgresql
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual
+  resources:
+    requests:
+      storage: 2Gi
+  selector:
+    matchLabels:
+      app: postgresql

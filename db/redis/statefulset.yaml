@@ -1,0 +1,88 @@
+# statefulset.yaml
+# Redis StatefulSet — 1 replica pinned to the redis-labeled worker node.
+# Includes resource limits, liveness/readiness probes, and volume mounts.
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: db-cluster
+  labels:
+    app: redis
+spec:
+  serviceName: redis-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      serviceAccountName: db-service-account
+
+      # Pin this pod to the node labeled db-role=redis
+      nodeSelector:
+        db-role: redis
+
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          # Start redis-server with our custom config
+          command: ["redis-server", "/etc/redis/redis.conf"]
+          ports:
+            - containerPort: 6379
+              name: redis
+
+          # Resource limits for local dev
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+          # Liveness probe — redis-cli ping with auth
+          livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - -a
+                - admin123
+                - ping
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
+          # Readiness probe — redis-cli ping with auth
+          readinessProbe:
+            exec:
+              command:
+                - redis-cli
+                - -a
+                - admin123
+                - ping
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+
+          # Volume mounts
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+            - name: redis-config
+              mountPath: /etc/redis/redis.conf
+              subPath: redis.conf
+              readOnly: true
+
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: redis-pvc
+        - name: redis-config
+          configMap:
+            name: redis-config

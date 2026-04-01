@@ -1,0 +1,23 @@
+# configmap.yaml
+# MongoDB configuration file mounted into the container.
+# Sets basic settings suitable for local development.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-config
+  namespace: db-cluster
+  labels:
+    app: mongodb
+data:
+  mongod.conf: |
+    # MongoDB configuration for local development
+    storage:
+      dbPath: /data/db
+      journal:
+        enabled: true
+    net:
+      port: 27017
+      bindIp: 0.0.0.0
+    security:
+      authorization: enabled

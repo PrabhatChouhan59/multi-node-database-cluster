@@ -1,0 +1,20 @@
+# service.yaml
+# Headless Service for PostgreSQL StatefulSet.
+# ClusterIP: None creates a headless service — each pod gets its own DNS entry
+# (e.g., postgresql-0.postgresql-svc.db-cluster.svc.cluster.local).
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql-svc
+  namespace: db-cluster
+  labels:
+    app: postgresql
+spec:
+  clusterIP: None
+  selector:
+    app: postgresql
+  ports:
+    - port: 5432
+      targetPort: 5432
+      name: postgres
